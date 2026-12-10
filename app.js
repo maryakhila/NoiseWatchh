@@ -47,6 +47,7 @@
   document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){e.preventDefault();page(b.dataset.page)}});
   $("mobile-menu").onclick=()=>$("sidebar").classList.toggle("open");
   $("auth-open").onclick=()=>currentUser?signOut():$("auth-modal").classList.add("open");
+  $("auth-open-top").onclick=()=>currentUser?signOut():$("auth-modal").classList.add("open");
   $("auth-close").onclick=()=>$("auth-modal").classList.remove("open");
   $("auth-modal").addEventListener("click",e=>{if(e.target===$("auth-modal"))$("auth-modal").classList.remove("open")});
   document.querySelectorAll("[data-auth-tab]").forEach(b=>b.onclick=()=>setAuthMode(b.dataset.authTab));
