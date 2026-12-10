@@ -46,7 +46,15 @@
   <button class="btn btn-dark btn-small" data-page="report">＋ New report</button>
 </div>
       </header>
-
+<div id="notification-panel" class="notification-panel hidden">
+  <div class="notification-head">
+    <strong>Notifications</strong>
+    <button id="notification-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div id="notification-list">
+    <p>Loading notifications...</p>
+  </div>
+</div>
       <section class="page active" id="page-home">
         <div class="hero">
           <div class="hero-copy"><div class="eyebrow light">LISTEN • REPORT • IMPROVE</div><h2>Make your neighbourhood<br><em>sound better.</em></h2><p>Report noise concerns, follow their progress and help build a more peaceful community.</p><div class="hero-actions"><button class="btn btn-white" data-page="report">Report a noise issue <span>→</span></button><button class="text-btn" data-page="dashboard">Explore community data ↗</button></div></div>
