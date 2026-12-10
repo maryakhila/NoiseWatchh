@@ -25,7 +25,8 @@
     else {currentUser=demoUser();currentRole=currentUser?.role||"guest";}
     $("user-name").textContent=currentUser?.full_name||currentUser?.email||"Guest user";
     $("user-role").textContent=currentRole==="guest"?"Not signed in":currentRole.charAt(0).toUpperCase()+currentRole.slice(1);
-    $("user-avatar").textContent=(currentUser?.full_name||currentUser?.email||"G").charAt(0).toUpperCase();\n    $("auth-open").textContent=currentUser?"↪":"↗"; $("auth-open").title=currentUser?"Sign out":"Sign in";
+    $("user-avatar").textContent=(currentUser?.full_name||currentUser?.email||"G").charAt(0).toUpperCase();    
+    $("auth-open").textContent=currentUser?"↪":"↗"; $("auth-open").title=currentUser?"Sign out":"Sign in";
     $("report-user-note").textContent=currentUser?"Signed in. Your report will be saved to your account.":"Sign in or create an account before submitting a report.";
     $("admin-guard").classList.toggle("hidden",currentRole==="admin");$("admin-content").classList.toggle("hidden",currentRole!=="admin");
     const canAuthority=currentRole==="authority"||currentRole==="admin";
