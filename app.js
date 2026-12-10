@@ -13,6 +13,7 @@
   let currentUser = null;
   let currentRole = "guest";
   let reports = [];
+  let authorities = [];
   let authMode = "login";
   let map = null;
   let markers = [];
@@ -546,54 +547,68 @@
       Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
   }
 
-  function tableHTML(items, manage = false) {
-    if (!items.length) {
-      return `<div class="empty-state">No complaints found.</div>`;
-    }
-
-    return `
-      <table>
-        <thead>
-          <tr>
-            <th>REFERENCE</th>
-            <th>NOISE / LOCATION</th>
-            <th>DATE</th>
-            <th>STATUS</th>
-            ${manage ? "<th>UPDATE</th>" : ""}
-          </tr>
-        </thead>
-        <tbody>
-          ${items.map(r => `
-            <tr>
-              <td>
-                <b>${esc(r.reference)}</b><br>
-                <small>${esc(r.owner_email || "")}</small>
-              </td>
-              <td>
-                <b>${esc(r.category)}</b><br>
-                ${esc(r.location)}
-              </td>
-              <td>${esc(r.observed_date || "—")}</td>
-              <td>${statusBadge(r.status)}</td>
-              ${manage ? `
-                <td>
-                  <select class="status-select" data-id="${esc(r.id)}">
-                    ${statuses.map(s =>
-                      `<option ${r.status === s ? "selected" : ""}>${s}</option>`
-                    ).join("")}
-                  </select>
-                  <input class="note-input" data-note="${esc(r.id)}"
-                    placeholder="Authority note"
-                    value="${esc(r.authority_note || "")}">
-                  <button class="table-action" data-save="${esc(r.id)}">Save</button>
-                </td>
-              ` : ""}
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    `;
+  
+function tableHTML(items, manage = false, showAssign = false) {
+  if (!items.length) {
+    return `<div class="empty-state">No complaints found.</div>`;
   }
+
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th>REFERENCE</th>
+          <th>NOISE / LOCATION</th>
+          <th>DATE</th>
+          <th>STATUS</th>
+          ${manage ? "<th>UPDATE</th>" : ""}
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(r => `
+          <tr>
+            <td>
+              <b>${esc(r.reference)}</b><br>
+              <small>${esc(r.owner_email || "")}</small>
+            </td>
+            <td>
+              <b>${esc(r.category)}</b><br>
+              ${esc(r.location)}
+            </td>
+            <td>${esc(r.observed_date || "—")}</td>
+            <td>${statusBadge(r.status)}</td>
+            ${manage ? `
+              <td>
+                ${showAssign ? `
+                  <label>Assign Authority</label>
+                  <select class="assign-select" data-assign="${esc(r.id)}">
+                    <option value="">Unassigned</option>
+                    ${authorities.map(a => `
+                      <option value="${esc(a.id)}"
+                        ${r.assigned_to === a.id ? "selected" : ""}>
+                        ${esc(a.full_name || a.email || "Authority")}
+                      </option>
+                    `).join("")}
+                  </select>
+                ` : ""}
+                <select class="status-select" data-id="${esc(r.id)}">
+                  ${statuses.map(s =>
+                    `<option ${r.status === s ? "selected" : ""}>${s}</option>`
+                  ).join("")}
+                </select>
+                <input class="note-input" data-note="${esc(r.id)}"
+                  placeholder="Authority note"
+                  value="${esc(r.authority_note || "")}">
+                <button class="table-action" data-save="${esc(r.id)}">Save</button>
+              </td>
+            ` : ""}
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
 
   function renderTrack() {
     const q = $("track-search").value.toLowerCase();
