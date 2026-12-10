@@ -208,6 +208,17 @@
   }
   $("admin-refresh").onclick=loadReports;$("authority-refresh").onclick=loadReports;
   function renderAll(){renderStats();renderRecent();renderTrack();renderInsights();if($("page-dashboard").classList.contains("active"))renderCharts();if($("page-map").classList.contains("active"))initMap();if($("page-admin").classList.contains("active"))renderManagement("admin");if($("page-authority").classList.contains("active"))renderManagement("authority");}
-  async function start(){if(sb){sb.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;currentRole=currentUser?await getProfileRole(currentUser):"guest";await refreshIdentity();await loadReports();});}await refreshIdentity();await loadReports();if(!sb) $("updated-label").textContent="Local demo mode · data stays in this browser";else $("updated-label").textContent="Connected to Supabase";}
+  async function start(){if(sb){sb.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;currentRole=currentUser?await getProfileRole(currentUser):"guest";await refreshIdentity();await loadReports();});}await refreshIdentity();
+await loadReports();
+await loadNotifications();
+
+setInterval(()=>{
+  if(currentUser && isPrivileged()){
+    loadNotifications();
+  }
+},15000);
+
+if(!sb) $("updated-label").textContent="Local demo mode · data stays in this browser";
+else $("updated-label").textContent="Connected to Supabase"; $("updated-label").textContent="Local demo mode · data stays in this browser";else $("updated-label").textContent="Connected to Supabase";}
   start();
 })();
