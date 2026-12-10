@@ -33,6 +33,73 @@
     const canAuthority=currentRole==="authority"||currentRole==="admin";
     $("authority-guard").classList.toggle("hidden",canAuthority);$("authority-content").classList.toggle("hidden",!canAuthority);
   }
+    async function loadNotifications(){
+    const bell=$("notification-open");
+    const count=$("notification-count");
+    const list=$("notification-list");
+
+    if(!sb || !currentUser || !isPrivileged()){
+      bell.classList.add("hidden");
+      $("notification-panel").classList.add("hidden");
+      return;
+    }
+
+    bell.classList.remove("hidden");
+
+    const {data,error}=await sb
+      .from("notifications")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(20);
+
+    if(error){
+      console.error("Notification error:",error.message);
+      return;
+    }
+
+    const items=data||[];
+    const unread=items.filter(n=>!n.is_read).length;
+
+    count.textContent=unread;
+    count.classList.toggle("hidden",unread===0);
+
+    list.innerHTML=items.length?items.map(n=>`
+      <div class="notification-item ${n.is_read?"":"unread"}"
+           data-notification-id="${esc(n.id)}">
+        <b>${esc(n.title)}</b>
+        <p>${esc(n.message)}</p>
+        <small>${new Date(n.created_at).toLocaleString()}</small>
+      </div>
+    `).join(""):`<div class="empty-state">No notifications yet.</div>`;
+  }
+
+  $("notification-open").onclick=()=>{
+    $("notification-panel").classList.toggle("hidden");
+    loadNotifications();
+  };
+
+  $("notification-close").onclick=()=>{
+    $("notification-panel").classList.add("hidden");
+  };
+
+  $("notification-list").onclick=async e=>{
+    const item=e.target.closest("[data-notification-id]");
+    if(!item || !sb) return;
+
+    const id=item.dataset.notificationId;
+
+    const {error}=await sb
+      .from("notifications")
+      .update({is_read:true})
+      .eq("id",id);
+
+    if(error){
+      toast("Could not mark notification as read.");
+      return;
+    }
+
+    await loadNotifications();
+  };
   async function getProfileRole(user){ if(!sb)return "resident";const {data}=await sb.from("profiles").select("role,full_name").eq("id",user.id).single();return data?.role||"resident"; }
   function page(name){
     document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
