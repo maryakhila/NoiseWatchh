@@ -785,56 +785,86 @@ function tableHTML(items, manage = false, showAssign = false) {
     `).join("");
   }
 
-  function renderManagement(which) {
-    const allowed = which === "admin"
-      ? currentRole === "admin"
-      : isPrivileged();
+ 
+async function renderManagement(which) {
+  const allowed = which === "admin"
+    ? currentRole === "admin"
+    : currentRole === "authority";
 
-    if (!allowed) return;
+  if (!allowed) return;
 
-    const target = which === "admin" ? "admin-list" : "authority-list";
-    $(target).innerHTML = tableHTML(reports, true);
+  let items = reports;
 
-    $(target).querySelectorAll("[data-save]").forEach(b => {
-      b.onclick = async () => {
-        const id = b.dataset.save;
+  if (which === "admin" && sb) {
+    const { data, error } = await sb
+      .from("profiles")
+      .select("id,full_name")
+      .eq("role", "authority");
 
-        const status = $(target)
-          .querySelector(`select[data-id="${CSS.escape(id)}"]`).value;
+    if (error) {
+      toast("Could not load authorities: " + error.message);
+      return;
+    }
 
-        const note = $(target)
-          .querySelector(`[data-note="${CSS.escape(id)}"]`).value;
-
-        try {
-          if (sb) {
-            const { error } = await sb
-              .from("complaints")
-              .update({
-                status,
-                authority_note: note,
-                updated_at: new Date().toISOString()
-              })
-              .eq("id", id);
-
-            if (error) throw error;
-          } else {
-            const all = getLocal().map(r =>
-              String(r.id) === String(id)
-                ? { ...r, status, authority_note: note }
-                : r
-            );
-
-            setLocal(all);
-          }
-
-          await loadReports();
-          toast("Complaint updated.");
-        } catch (err) {
-          toast(err.message || "Update failed.");
-        }
-      };
-    });
+    authorities = data || [];
   }
+
+  if (which === "authority") {
+    items = reports.filter(r => r.assigned_to === currentUser?.id);
+  }
+
+  const target = which === "admin" ? "admin-list" : "authority-list";
+
+  $(target).innerHTML = tableHTML(items, true, which === "admin");
+
+  $(target).querySelectorAll("[data-save]").forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.save;
+
+      const status = $(target)
+        .querySelector(`select[data-id="${CSS.escape(id)}"]`).value;
+
+      const note = $(target)
+        .querySelector(`[data-note="${CSS.escape(id)}"]`).value;
+
+      const updateData = {
+        status,
+        authority_note: note,
+        updated_at: new Date().toISOString()
+      };
+
+      if (which === "admin") {
+        updateData.assigned_to = $(target)
+          .querySelector(`[data-assign="${CSS.escape(id)}"]`).value || null;
+      }
+
+      try {
+        if (sb) {
+          const { error } = await sb
+            .from("complaints")
+            .update(updateData)
+            .eq("id", id);
+
+          if (error) throw error;
+        } else {
+          const all = getLocal().map(r =>
+            String(r.id) === String(id)
+              ? { ...r, ...updateData }
+              : r
+          );
+
+          setLocal(all);
+        }
+
+        await loadReports();
+        toast("Complaint updated successfully.");
+      } catch (err) {
+        toast(err.message || "Update failed.");
+      }
+    };
+  });
+}
+
 
   $("admin-refresh").onclick = loadReports;
   $("authority-refresh").onclick = loadReports;
